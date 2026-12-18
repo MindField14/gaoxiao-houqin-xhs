@@ -4,14 +4,43 @@
 
 默认实例为 **燕京理工学院 · 后勤资产处**（`assets/instance.yanli.json`；邮箱、小红书号等联系字段已留空）。换学校复制该文件改字段即可。
 
+## 多 Agent 适配
+
+技能本体遵循通用 **Agent Skills** 格式（根目录 `SKILL.md`，frontmatter 只有 `name` + `description`），同一份目录可直接用于多个客户端；差异只在安装目录与触发方式。已提供统一安装器与各 Agent 专项说明：
+
+| Agent | 用户级目录（放 `gaoxiao-houqin-xhs/`） | 项目级目录 | 显式触发 | 适配 |
+|---|---|---|---|---|
+| WorkBuddy | `~/.workbuddy/skills/` | `.workbuddy/skills/` | `$gaoxiao-houqin-xhs` 或描述匹配 | [adapters/workbuddy](adapters/workbuddy/README.md) |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/gaoxiao-houqin-xhs` 或描述匹配 | [adapters/claude-code](adapters/claude-code/README.md) · `.claude-plugin/plugin.json` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` | `$gaoxiao-houqin-xhs` | [adapters/codex](adapters/codex/README.md) · `agents/openai.yaml` |
+| Qoder（中国版） | `~/.qoder-cn/skills/` | `.qoder/skills/` | `/gaoxiao-houqin-xhs` | [adapters/qoder](adapters/qoder/README.md) |
+| Qoder（国际版） | `~/.qoder/skills/` | `.qoder/skills/` | `/gaoxiao-houqin-xhs` | 同上 |
+| ZCode | `~/.zcode/skills/` | `.zcode/skills/` | `$gaoxiao-houqin-xhs` | [adapters/zcode](adapters/zcode/README.md) |
+| 其他 Agent Skills 客户端 | 见客户端文档 | 见客户端文档 | 见客户端文档 | [adapters/generic](adapters/generic/README.md) |
+
+```bash
+python scripts/install.py --list            # 查看各 Agent 目录安装状态（不写盘）
+python scripts/install.py --target workbuddy
+python scripts/install.py --target claude-code
+python scripts/install.py --target codex
+python scripts/install.py --target qoder-cn   # Qoder 国际版用 qoder
+python scripts/install.py --target zcode
+python scripts/install.py --target all
+```
+
+安装器只复制技能目录（自动排除 `.git` / `__pycache__` / `.pyc`），默认不建符号链接；目标已存在时需 `--force`，卸载用 `--uninstall`，可加 `--dry-run` 预览。目录名须与 frontmatter `name` 一致（`gaoxiao-houqin-xhs`）。
+
 ## 仓库内容
 
 | 路径 | 内容 |
 |---|---|
 | `SKILL.md` | 技能入口与完整规约：投稿基准、过审口径、工作流、交付格式、红线 |
 | `GUIDE.html` | 图文使用手册（封面、5 分钟上手、七步流程、案例、闸门、常见坑） |
+| `adapters/` | 多 Agent 适配：Claude Code / Codex / Qoder / WorkBuddy / ZCode / 通用客户端的目录、触发与限制 |
+| `agents/openai.yaml` | Codex 技能选择器的可选 UI 元数据 |
+| `.claude-plugin/plugin.json` | Claude Code 插件清单（`skills: "./"`） |
 | `references/` | 25 份规范文档：设计方法、过审样本、文案规则、视频文案、素材授权等 |
-| `scripts/` | 20 个 Python 脚本：选片、图像手法、文稿/`.docx` 出稿、闸门、打包、素材采集校验、安装自检 |
+| `scripts/` | 21 个 Python 脚本：统一安装器 `install.py`、选片、图像手法、文稿/`.docx` 出稿、闸门、打包、素材采集校验、安装自检 |
 | `assets/` | 六套卡库与配色总览（形式库 9 / 流派库 34 / 腾讯美工库 5 / 米哈游美工库 4 / 电影海报库 1 / 原版素材索引 29）、原版素材 |
 | `evals/evals.json` | 21 条评测点（说明性，可按需接入评测框架） |
 
@@ -22,7 +51,19 @@
 - 中文字体：按 Windows / macOS / Linux 自动查找；也可用环境变量 `HOUQIN_FONT_BOLD` / `HOUQIN_FONT_REGULAR` / `HOUQIN_FONT_SERIF` 指向字体文件
 - 视频截帧专线 `scripts/video_frames.py` 另需 `ffmpeg` / `ffprobe`
 
-把整个目录放进所用 Agent 的 skills 目录（或直接以本目录为工作目录），保持 `SKILL.md` 在根目录、`scripts/` 在旁。例如 WorkBuddy：`~/.workbuddy/skills/gaoxiao-houqin-xhs/`。
+安装到 Agent（推荐统一安装器，自动按 Agent 放对目录；默认用户级，`--scope project` 为项目级）：
+
+```bash
+python scripts/install.py --list
+python scripts/install.py --target workbuddy
+python scripts/install.py --target claude-code
+python scripts/install.py --target codex
+python scripts/install.py --target qoder-cn   # 国际版用 qoder
+python scripts/install.py --target zcode
+python scripts/install.py --target all
+```
+
+也可以手动把整个目录复制为 `<skills 目录>/gaoxiao-houqin-xhs/`，保持 `SKILL.md` 在根目录、`scripts/` 在旁。各 Agent 的目录与触发方式见 [adapters/README.md](adapters/README.md)。
 
 ## 安装后先自检
 
